@@ -79,7 +79,7 @@ static inline void free_ifindex(int ndx)
 
   /* Set the bit in g_devset corresponding to the zero based index */
 
-  bit = 1 << ndx;
+  bit = 1UL << ndx;
 
   /* The bit should be in the set state */
 
@@ -146,11 +146,12 @@ int netdev_unregister(FAR struct net_driver_s *dev)
             }
 
           curr->flink = NULL;
-        }
 
 #ifdef CONFIG_NETDEV_IFINDEX
-      free_ifindex(dev->d_ifindex);
+          g_netdev_by_index[curr->d_ifindex - 1] = NULL;
+          free_ifindex(curr->d_ifindex);
 #endif
+        }
 
       netdev_list_unlock();
 

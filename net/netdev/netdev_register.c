@@ -96,6 +96,7 @@ struct net_driver_s *g_netdevices = NULL;
  */
 
 uint32_t g_devset;
+FAR struct net_driver_s *g_netdev_by_index[MAX_IFINDEX];
 
 /* The set of network devices that have been freed.  The purpose of this
  * set is to postpone reuse of a interface index for as long as possible,
@@ -503,6 +504,10 @@ int netdev_register(FAR struct net_driver_s *dev, enum net_lltype_e lltype)
       *last = dev;
 
       dev->flink = NULL;
+
+#ifdef CONFIG_NETDEV_IFINDEX
+      g_netdev_by_index[ifindex - 1] = dev;
+#endif
 
 #ifdef CONFIG_NET_IGMP
       /* Configure the device for IGMP support */

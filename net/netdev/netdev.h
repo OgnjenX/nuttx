@@ -66,6 +66,12 @@ extern struct net_driver_s *g_netdevices;
 
 extern uint32_t g_devset;
 
+/* Registered devices indexed by interface index minus one.  Protected by
+ * the network device list lock.
+ */
+
+extern FAR struct net_driver_s *g_netdev_by_index[MAX_IFINDEX];
+
 /* The set of network devices that have been freed.  The purpose of this
  * set is to postpone reuse of a interface index for as long as possible,
  * i.e., don't reuse an interface index until all of the possible indices

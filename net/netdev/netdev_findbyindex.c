@@ -58,59 +58,33 @@
 FAR struct net_driver_s *netdev_findbyindex(int ifindex)
 {
   FAR struct net_driver_s *dev;
-#ifdef CONFIG_NETDEV_IFINDEX
-  /* The bit index is the interface index minus one.  Zero is reserved in
-   * POSIX to mean no interface index.
-   */
+#ifndef CONFIG_NETDEV_IFINDEX
+  int i = 0;
+#endif
 
+#ifdef CONFIG_NETDEV_IFINDEX
   if (ifindex < 1 || ifindex > MAX_IFINDEX)
     {
       return NULL;
     }
-#else
-  int i = 0;
-
 #endif
 
   netdev_list_lock();
 
 #ifdef CONFIG_NETDEV_IFINDEX
-  /* Check if this index has been assigned */
-
-  if ((g_devset & (1UL << (ifindex - 1))) == 0)
-    {
-      /* This index has not been assigned */
-
-      netdev_list_unlock();
-      return NULL;
-    }
-#endif
-
-  for (dev = g_netdevices; dev; dev = dev->flink)
-    {
-#ifdef CONFIG_NETDEV_IFINDEX
-      /* Check if the index matches the index assigned when the device was
-       * registered.
-       */
-
-      if (dev->d_ifindex == ifindex)
+  dev = g_netdev_by_index[ifindex - 1];
 #else
-      /* NOTE that this option is not a safe way to enumerate network
-       * devices:  There could be changes to the list of registered device
-       * causing a given index to be meaningless (unless, of course, the
-       * caller keeps the network locked).
-       */
+  /* Without assigned indices, the position depends on registration order.
+   * It is only stable while the caller prevents changes to the list.
+   */
 
-      if (++i == ifindex)
-#endif
-        {
-          netdev_list_unlock();
-          return dev;
-        }
+  for (dev = g_netdevices; dev && ++i != ifindex; dev = dev->flink)
+    {
     }
+#endif
 
   netdev_list_unlock();
-  return NULL;
+  return dev;
 }
 
 /****************************************************************************
